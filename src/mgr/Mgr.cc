@@ -769,6 +769,7 @@ bool Mgr::got_mgr_map(const MgrMap& m)
   }
 
   cluster_state.set_mgr_map(m);
+  py_module_registry->notify_all("mgr_map", "");
   server.got_mgr_map();
 
   return false;
