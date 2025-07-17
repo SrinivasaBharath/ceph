@@ -769,6 +769,7 @@ bool Mgr::got_mgr_map(const MgrMap& m)
   }
 
   cluster_state.set_mgr_map(m);
+  py_module_registry->notify_all("mgr_map", "");
   server.got_mgr_map();
 
   return false;
@@ -805,12 +806,14 @@ void Mgr::handle_mgr_digest(ref_t<MMgrDigest> m)
   dout(10) << m->mon_status_json.length() << dendl;
   dout(10) << m->health_json.length() << dendl;
   cluster_state.load_digest(m.get());
-  //no users: py_module_registry->notify_all("mon_status", "");
+  py_module_registry->notify_all("mon_status", "");
   py_module_registry->notify_all("health", "");
 
   // Hack: use this as a tick/opportunity to prompt python-land that
   // the pgmap might have changed since last time we were here.
   py_module_registry->notify_all("pg_summary", "");
+  py_module_registry->notify_all("pg_stats", "");
+  py_module_registry->notify_all("pg_dump", "");
   dout(10) << "done." << dendl;
   m.reset();
 
