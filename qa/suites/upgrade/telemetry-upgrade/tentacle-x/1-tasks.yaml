@@ -25,6 +25,9 @@ overrides:
       - osds down
       - osd down
       - OBJECT_UNFOUND
+      - POOL_FULL
+      - pool full
+      - pool\(s\) full
 tasks:
 - install:
     branch: tentacle

@@ -57,3 +57,6 @@ overrides:
       - osd down
       - OBJECT_UNFOUND
       - PG_DEGRADED
+      - POOL_FULL
+      - pool full
+      - pool\(s\) full

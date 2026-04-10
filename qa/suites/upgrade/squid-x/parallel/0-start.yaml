@@ -57,3 +57,6 @@ overrides:
       - osd down
       - OBJECT_UNFOUND
       - pg .* is stuck peering
+      - POOL_FULL
+      - pool full
+      - pool\(s\) full
