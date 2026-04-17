@@ -1960,8 +1960,10 @@ void OSDMonitor::encode_pending(MonitorDBStore::TransactionRef t)
       t->erase_range(OSD_SNAP_PREFIX, "removed_epoch_", "removed_epoch`");
     }
 
-    if (osdmap.require_osd_release <= ceph_release_t::tentacle &&
-        tmp.require_osd_release > ceph_release_t::tentacle) {
+    if (osdmap.require_osd_release < ceph_release_t::umbrella &&
+          tmp.require_osd_release >= ceph_release_t::umbrella) {
+      dout(10) << __func__ << " first umbrella+ epoch" << dendl;
+
       for (auto& [id, pool] : tmp.get_pools()) {
         if (pool.is_erasure() && !pool.ec_data_shard_count &&
             !pool.ec_coding_shard_count) {
@@ -1971,17 +1973,14 @@ void OSDMonitor::encode_pending(MonitorDBStore::TransactionRef t)
           if (err == 0) {
             pool.ec_data_shard_count = erasure_code->get_data_chunk_count();
             pool.ec_coding_shard_count = erasure_code->get_coding_chunk_count();
+            pending_inc.new_pools[id] = pool;
           } else {
             derr << fmt::format("{} Warning: could not parse erasure code "
               "profile for pool {}: {}", __func__, id, err_str.str()) << dendl;
           }
         }
       }
-    }
 
-    if (osdmap.require_osd_release < ceph_release_t::umbrella &&
-          tmp.require_osd_release >= ceph_release_t::umbrella) {
-      dout(10) << __func__ << " first umbrella+ epoch" << dendl;
       for (auto& [id, pool] : tmp.pools) {
         if ((pool.is_replicated() || pool.allows_ecoptimizations()) &&
             !pool.has_flag(pg_pool_t::FLAG_CRIMSON) &&
